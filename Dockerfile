@@ -18,11 +18,22 @@ RUN composer install --optimize-autoloader --no-scripts --no-interaction
 # Copy rest of app
 COPY . .
 
-# Laravel setup
-RUN php artisan config:cache || true \
-    && php artisan route:cache || true \
-    && php artisan view:cache || true
+# Fix storage permissions
+RUN mkdir -p storage/framework/sessions \
+    storage/framework/views \
+    storage/framework/cache \
+    storage/logs \
+    bootstrap/cache \
+    && chmod -R 775 storage bootstrap/cache
+
+# Laravel clear cache (not cache:config yet, no .env at build time)
+RUN php artisan config:clear || true \
+    && php artisan view:clear || true
 
 EXPOSE 8000
 
-CMD php artisan migrate --force && php artisan serve --host=0.0.0.0 --port=${PORT:-8000}
+CMD php artisan storage:link || true \
+    && php artisan migrate --force \
+    && php artisan config:cache \
+    && php artisan route:cache \
+    && php artisan serve --host=0.0.0.0 --port=${PORT:-8000}

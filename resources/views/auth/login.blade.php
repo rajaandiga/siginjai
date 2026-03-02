@@ -13,7 +13,7 @@
   .auth-card { background:var(--white);border-radius:var(--radius-lg);padding:40px 44px;width:440px;max-width:96vw;box-shadow:var(--shadow-lg);position:relative;z-index:1;animation:slideUp 0.6s cubic-bezier(0.16,1,0.3,1); }
   @keyframes slideUp { from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)} }
   .auth-logo { display:flex;align-items:center;gap:12px;margin-bottom:28px; }
-  .auth-logo-icon { width:48px;height:48px;background:linear-gradient(135deg,var(--primary),var(--primary-light));border-radius:12px;display:flex;align-items:center;justify-content:center;color:white;font-size:22px; }
+  .auth-logo-icon { width:48px;height:48px;background:linear-gradient(135deg,var(--primary),var(--primary-light));border-radius:12px;display:flex;align-items:center;justify-content:center;color:white; }
   .brand { font-family:'DM Serif Display',serif;font-size:22px;color:var(--primary);letter-spacing:1px; }
   .tagline { font-size:11px;color:var(--text-muted);font-weight:500; }
   .tab-switch { display:flex;background:var(--surface);border-radius:8px;padding:4px;margin-bottom:24px; }
@@ -33,11 +33,14 @@
   .tab-content.active { display:block; }
   .password-wrap { position:relative; }
   .password-wrap .form-input { padding-right:42px; }
-  .toggle-pw { position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:16px;padding:2px; }
+  .toggle-pw { position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text-muted);padding:4px;display:flex;align-items:center;justify-content:center;transition:color 0.2s; }
   .toggle-pw:hover { color:var(--primary); }
+  .toggle-pw svg { width:18px;height:18px;pointer-events:none; }
   .pw-strength { height:3px;border-radius:4px;margin-top:6px;background:var(--border);transition:all 0.3s; }
   .pw-strength-bar { height:100%;border-radius:4px;transition:all 0.3s;width:0%; }
   .pw-hint { font-size:11px;color:var(--text-muted);margin-top:4px; }
+  .link-forgot { font-size:13px;color:var(--text-muted);text-decoration:none;font-weight:500;transition:color 0.2s; }
+  .link-forgot:hover { color:var(--primary); }
 </style>
 </head>
 <body>
@@ -52,7 +55,14 @@
 
 <div class="auth-card">
   <div class="auth-logo">
-    <div class="auth-logo-icon">⚖️</div>
+    <div class="auth-logo-icon">
+      {{-- SVG Scales of Justice --}}
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3v18M3 7l4 8a4 4 0 0 0 8 0l4-8"/>
+        <line x1="3" y1="7" x2="21" y2="7"/>
+        <line x1="8" y1="3" x2="16" y2="3"/>
+      </svg>
+    </div>
     <div>
       <div class="brand">SIGINJAI</div>
       <div class="tagline">Sistem Informasi Konsultasi Hukum</div>
@@ -60,7 +70,7 @@
   </div>
 
   @if(session('success'))
-    <div class="alert-success">✅ {{ session('success') }}</div>
+    <div class="alert-success">&#10003; {{ session('success') }}</div>
   @endif
 
   <div class="tab-switch">
@@ -90,17 +100,14 @@
         <label class="form-label">Password</label>
         <div class="password-wrap">
           <input class="form-input" type="password" name="password" id="loginPw" placeholder="••••••••" autocomplete="current-password">
-          <button type="button" class="toggle-pw" onclick="togglePw('loginPw', this)">👁️</button>
+          <button type="button" class="toggle-pw" onclick="togglePw('loginPw', this)" aria-label="Tampilkan password">
+            <svg id="loginPw-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
         </div>
       </div>
-      <button type="submit" class="btn-submit">Masuk →</button>
+      <button type="submit" class="btn-submit">Masuk &rarr;</button>
       <div style="text-align:center;margin-top:14px;">
-        <a href="{{ route('password.request') }}"
-           style="font-size:13px;color:var(--text-muted);text-decoration:none;font-weight:500;transition:color 0.2s;"
-           onmouseover="this.style.color='var(--primary)'"
-           onmouseout="this.style.color='var(--text-muted)'">
-          🔑 Lupa password?
-        </a>
+        <a href="{{ route('password.request') }}" class="link-forgot">Lupa password?</a>
       </div>
     </form>
   </div>
@@ -135,7 +142,9 @@
           <input class="form-input {{ $errors->has('password') ? 'is-invalid' : '' }}"
                  type="password" name="password" id="regPw" placeholder="Min. 6 karakter"
                  oninput="checkStrength(this.value)" autocomplete="new-password">
-          <button type="button" class="toggle-pw" onclick="togglePw('regPw', this)">👁️</button>
+          <button type="button" class="toggle-pw" onclick="togglePw('regPw', this)" aria-label="Tampilkan password">
+            <svg id="regPw-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
         </div>
         <div class="pw-strength"><div class="pw-strength-bar" id="pwBar"></div></div>
         <div class="pw-hint" id="pwHint"></div>
@@ -146,22 +155,33 @@
         <div class="password-wrap">
           <input class="form-input" type="password" name="password_confirmation"
                  id="regPwConfirm" placeholder="Ulangi password" autocomplete="new-password">
-          <button type="button" class="toggle-pw" onclick="togglePw('regPwConfirm', this)">👁️</button>
+          <button type="button" class="toggle-pw" onclick="togglePw('regPwConfirm', this)" aria-label="Tampilkan password">
+            <svg id="regPwConfirm-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
         </div>
       </div>
-      <button type="submit" class="btn-submit">Daftar Sekarang →</button>
+      <button type="submit" class="btn-submit">Daftar Sekarang &rarr;</button>
     </form>
   </div>
 </div>
 
 <script>
-  // Validasi format email real-time
+  // SVG icons untuk show/hide password
+  const eyeOpen  = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
+  const eyeClosed = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
+
+  function togglePw(inputId, btn) {
+    const input = document.getElementById(inputId);
+    const show  = input.type === 'password';
+    input.type  = show ? 'text' : 'password';
+    btn.innerHTML = show ? eyeClosed : eyeOpen;
+  }
+
   function validateEmail(input) {
     const pattern = /^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/;
     const valid   = pattern.test(input.value);
     const hintId  = input.closest('#tab-login') ? 'emailLoginHint' : 'emailRegHint';
     const hint    = document.getElementById(hintId);
-
     if (!valid && input.value.length > 0) {
       input.classList.add('is-invalid');
       if (hint) hint.style.display = 'block';
@@ -171,7 +191,6 @@
     }
   }
 
-  // Cegah submit jika email tidak valid
   document.querySelectorAll('form').forEach(form => {
     form.addEventListener('submit', function(e) {
       const emailInput = this.querySelector('input[type="email"]');
@@ -196,20 +215,10 @@
     document.getElementById('tab-register').classList.toggle('active', tab==='register');
   }
 
-  // Buka tab register otomatis jika ada error register
   @if($errors->any() && old('name'))
     switchTab('register');
   @endif
 
-  // Toggle show/hide password
-  function togglePw(inputId, btn) {
-    const input = document.getElementById(inputId);
-    const show  = input.type === 'password';
-    input.type  = show ? 'text' : 'password';
-    btn.textContent = show ? '🙈' : '👁️';
-  }
-
-  // Password strength indicator
   function checkStrength(val) {
     const bar  = document.getElementById('pwBar');
     const hint = document.getElementById('pwHint');
@@ -219,13 +228,12 @@
     if (/[A-Z]/.test(val))        score++;
     if (/[0-9]/.test(val))        score++;
     if (/[^A-Za-z0-9]/.test(val)) score++;
-
     const levels = [
-      { w:'0%',   color:'',                    text:'' },
-      { w:'25%',  color:'var(--danger)',        text:'Terlalu lemah' },
-      { w:'50%',  color:'var(--warning)',       text:'Cukup' },
-      { w:'75%',  color:'var(--accent)',        text:'Kuat' },
-      { w:'100%', color:'var(--success)',       text:'Sangat kuat ✓' },
+      { w:'0%',   color:'',               text:'' },
+      { w:'25%',  color:'#c0392b',        text:'Terlalu lemah' },
+      { w:'50%',  color:'#e67e22',        text:'Cukup' },
+      { w:'75%',  color:'#e8a020',        text:'Kuat' },
+      { w:'100%', color:'#1e8a5e',        text:'Sangat kuat' },
     ];
     const lv = val.length === 0 ? levels[0] : levels[Math.min(score, 4)];
     bar.style.width      = lv.w;

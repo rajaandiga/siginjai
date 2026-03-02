@@ -13,10 +13,10 @@
   .card{background:var(--white);border-radius:var(--radius-lg);padding:40px 44px;width:440px;max-width:96vw;box-shadow:var(--shadow-lg);position:relative;z-index:1;animation:slideUp 0.5s cubic-bezier(0.16,1,0.3,1);}
   @keyframes slideUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
   .logo{display:flex;align-items:center;gap:12px;margin-bottom:28px;}
-  .logo-icon{width:48px;height:48px;background:linear-gradient(135deg,var(--primary),var(--primary-light));border-radius:12px;display:flex;align-items:center;justify-content:center;color:white;font-size:22px;}
+  .logo-icon{width:48px;height:48px;background:linear-gradient(135deg,var(--primary),var(--primary-light));border-radius:12px;display:flex;align-items:center;justify-content:center;color:white;}
   .brand{font-family:'DM Serif Display',serif;font-size:22px;color:var(--primary);letter-spacing:1px;}
   .tagline{font-size:11px;color:var(--text-muted);font-weight:500;}
-  .section-icon{width:64px;height:64px;background:rgba(232,160,32,0.1);border:2px solid rgba(232,160,32,0.3);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 16px;}
+  .section-icon{width:64px;height:64px;background:rgba(26,58,92,0.08);border:2px solid rgba(26,58,92,0.15);border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;}
   .section-title{font-size:20px;font-weight:700;color:var(--primary);text-align:center;margin-bottom:8px;}
   .section-sub{font-size:13px;color:var(--text-muted);text-align:center;margin-bottom:28px;line-height:1.6;}
   .form-group{margin-bottom:16px;}
@@ -46,20 +46,30 @@
 
 <div class="card">
   <div class="logo">
-    <div class="logo-icon">⚖️</div>
+    <div class="logo-icon">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3v18M3 7l4 8a4 4 0 0 0 8 0l4-8"/>
+        <line x1="3" y1="7" x2="21" y2="7"/>
+        <line x1="8" y1="3" x2="16" y2="3"/>
+      </svg>
+    </div>
     <div>
       <div class="brand">SIGINJAI</div>
       <div class="tagline">Sistem Informasi Konsultasi Hukum</div>
     </div>
   </div>
 
-  <div class="section-icon">🔑</div>
+  <div class="section-icon">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+    </svg>
+  </div>
   <div class="section-title">Lupa Password?</div>
   <div class="section-sub">Masukkan email yang terdaftar. Kami akan mengirimkan link untuk mereset password Anda.</div>
 
   @if(session('status'))
     <div class="alert-success">
-      <div class="title">✅ Email Terkirim!</div>
+      <div class="title">Email Terkirim</div>
       {{ session('status') }}
     </div>
   @else
@@ -72,12 +82,15 @@
                value="{{ old('email') }}" autofocus>
         @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
       </div>
-      <button type="submit" class="btn-submit">Kirim Link Reset Password →</button>
+      <button type="submit" class="btn-submit">Kirim Link Reset Password &rarr;</button>
     </form>
   @endif
 
   <div class="divider"></div>
-  <a href="{{ route('login') }}" class="link-back">← Kembali ke halaman masuk</a>
+  <a href="{{ route('login') }}" class="link-back">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    Kembali ke halaman masuk
+  </a>
 </div>
 </body>
 </html>

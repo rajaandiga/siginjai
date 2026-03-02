@@ -85,7 +85,7 @@ class WebConsultationController extends Controller
 
         // Title
         $sheet->mergeCells('A1:J1');
-        $sheet->setCellValue('A1', 'REKAP KONSULTASI PRIVAT — SIGINJAI');
+        $sheet->setCellValue('A1', 'REKAP KONSULTASI — SIGINJAI');
         $sheet->getStyle('A1')->applyFromArray([
             'font'      => ['bold' => true, 'size' => 14, 'color' => ['rgb' => '1A3A5C'], 'name' => 'Arial'],
             'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER],

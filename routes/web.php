@@ -6,7 +6,7 @@ use App\Http\Controllers\WebForumController;
 use Illuminate\Support\Facades\Route;
 
 // ── Auth ─────────────────────────────────────────────────────
-Route::get('/',       [WebAuthController::class, 'showLogin'])->name('login');
+Route::get('/',       [WebAuthController::class, 'showLogin'])->name('home');
 Route::get('/login',  [WebAuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [WebAuthController::class, 'login'])->name('login.post');
 Route::post('/register', [WebAuthController::class, 'register'])->name('register');

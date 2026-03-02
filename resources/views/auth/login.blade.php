@@ -86,7 +86,7 @@
                oninput="validateEmail(this)" required>
         @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
         <div class="invalid-feedback" id="emailLoginHint" style="display:none;">
-          Format email tidak valid. Contoh: <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="dbb5bab6ba9bbcb6bab2b7f5b8b4b6">[email&#160;protected]</a>
+          Format email tidak valid. Contoh: nama[at]gmail.com
         </div>
       </div>
       <div class="form-group">
@@ -126,7 +126,7 @@
                oninput="validateEmail(this)" required>
         @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
         <div class="invalid-feedback" id="emailRegHint" style="display:none;">
-          Format email tidak valid. Contoh: <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="046a656965446369656d682a676b69">[email&#160;protected]</a>
+          Format email tidak valid. Contoh: nama[at]gmail.com
         </div>
       </div>
       <div class="form-group">

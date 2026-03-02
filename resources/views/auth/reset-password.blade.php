@@ -16,7 +16,7 @@
   .logo-icon{width:48px;height:48px;background:linear-gradient(135deg,var(--primary),var(--primary-light));border-radius:12px;display:flex;align-items:center;justify-content:center;color:white;font-size:22px;}
   .brand{font-family:'DM Serif Display',serif;font-size:22px;color:var(--primary);letter-spacing:1px;}
   .tagline{font-size:11px;color:var(--text-muted);font-weight:500;}
-  .section-icon{width:64px;height:64px;background:rgba(26,58,92,0.08);border:2px solid rgba(26,58,92,0.15);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 16px;}
+  .section-icon{width:64px;height:64px;background:rgba(26,58,92,0.08);border:2px solid rgba(26,58,92,0.15);border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;}
   .section-title{font-size:20px;font-weight:700;color:var(--primary);text-align:center;margin-bottom:8px;}
   .section-sub{font-size:13px;color:var(--text-muted);text-align:center;margin-bottom:28px;line-height:1.6;}
   .form-group{margin-bottom:16px;}
@@ -29,8 +29,9 @@
   .btn-submit:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(26,58,92,0.3);}
   .password-wrap{position:relative;}
   .password-wrap .form-input{padding-right:42px;}
-  .toggle-pw{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:16px;padding:2px;}
+  .toggle-pw{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text-muted);padding:4px;display:flex;align-items:center;justify-content:center;transition:color 0.2s;}
   .toggle-pw:hover{color:var(--primary);}
+  .toggle-pw svg{width:18px;height:18px;pointer-events:none;}
   .pw-strength{height:3px;border-radius:4px;margin-top:6px;background:var(--border);}
   .pw-strength-bar{height:100%;border-radius:4px;transition:all 0.3s;width:0%;}
   .pw-hint{font-size:11px;color:var(--text-muted);margin-top:4px;}
@@ -65,12 +66,16 @@
     </div>
   </div>
 
-  <div class="section-icon">🔒</div>
+  <div class="section-icon">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+    </svg>
+  </div>
   <div class="section-title">Buat Password Baru</div>
   <div class="section-sub">Password baru minimal 8 karakter. Gunakan kombinasi huruf, angka, dan simbol agar lebih aman.</div>
 
   @if($errors->any())
-    <div class="alert-error">❌ {{ $errors->first() }}</div>
+    <div class="alert-error">{{ $errors->first() }}</div>
   @endif
 
   <form method="POST" action="{{ route('password.update') }}">
@@ -94,7 +99,9 @@
                placeholder="Min. 8 karakter"
                oninput="checkReqs(this.value)"
                autocomplete="new-password">
-        <button type="button" class="toggle-pw" onclick="togglePw('newPw', this)">👁️</button>
+        <button type="button" class="toggle-pw" onclick="togglePw('newPw', this)" aria-label="Tampilkan password">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
       </div>
       <div class="pw-strength"><div class="pw-strength-bar" id="pwBar"></div></div>
       <div class="requirements">
@@ -111,43 +118,49 @@
         <input class="form-input" type="password" name="password_confirmation"
                id="confirmPw" placeholder="Ulangi password baru"
                autocomplete="new-password">
-        <button type="button" class="toggle-pw" onclick="togglePw('confirmPw', this)">👁️</button>
+        <button type="button" class="toggle-pw" onclick="togglePw('confirmPw', this)" aria-label="Tampilkan password">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
       </div>
     </div>
 
-    <button type="submit" class="btn-submit">Simpan Password Baru →</button>
+    <button type="submit" class="btn-submit">Simpan Password Baru &rarr;</button>
   </form>
 
   <div class="divider"></div>
-  <a href="{{ route('login') }}" class="link-back">← Kembali ke halaman masuk</a>
+  <a href="{{ route('login') }}" class="link-back">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    Kembali ke halaman masuk
+  </a>
 </div>
 
 <script>
+  const eyeOpen  = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
+  const eyeClosed = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
+
   function togglePw(id, btn) {
     const el = document.getElementById(id);
     const show = el.type === 'password';
     el.type = show ? 'text' : 'password';
-    btn.textContent = show ? '🙈' : '👁️';
+    btn.innerHTML = show ? eyeClosed : eyeOpen;
   }
 
   function checkReqs(val) {
-    const bar  = document.getElementById('pwBar');
+    const bar = document.getElementById('pwBar');
     const reqs = {
       len:   val.length >= 8,
       upper: /[A-Z]/.test(val),
       num:   /[0-9]/.test(val),
     };
-
     Object.keys(reqs).forEach(k => {
       document.getElementById('req-' + k).classList.toggle('met', reqs[k]);
     });
-
     const score = Object.values(reqs).filter(Boolean).length;
     const levels = [
       { w:'0%',   color:'' },
-      { w:'33%',  color:'var(--danger)' },
-      { w:'66%',  color:'var(--warning)' },
-      { w:'100%', color:'var(--success)' },
+      { w:'33%',  color:'#c0392b' },
+      { w:'66%',  color:'#e67e22' },
+      { w:'100%', color:'#1e8a5e' },
     ];
     const lv = val.length === 0 ? levels[0] : levels[score];
     bar.style.width      = lv.w;

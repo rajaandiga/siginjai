@@ -46,13 +46,7 @@
 
 <div class="card">
   <div class="logo">
-    <div class="logo-icon">
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12 3v18M3 7l4 8a4 4 0 0 0 8 0l4-8"/>
-        <line x1="3" y1="7" x2="21" y2="7"/>
-        <line x1="8" y1="3" x2="16" y2="3"/>
-      </svg>
-    </div>
+    <div class="logo-icon" style="font-size:22px;">⚖️</div>
     <div>
       <div class="brand">SIGINJAI</div>
       <div class="tagline">Sistem Informasi Konsultasi Hukum</div>

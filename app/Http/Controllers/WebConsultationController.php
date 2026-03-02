@@ -232,7 +232,7 @@ class WebConsultationController extends Controller
             $uniqueName = time().'_'.preg_replace('/[^a-zA-Z0-9._-]/','_',$file->getClientOriginalName());
             $filePath   = $file->storeAs('lampiran', $uniqueName, 'public');
             $fileName   = $file->getClientOriginalName();
-            $fileUrl    = Storage::url($filePath);
+            $fileUrl    = url(Storage::url($filePath));
         }
 
         Consultation::create([

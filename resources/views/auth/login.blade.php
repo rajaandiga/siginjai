@@ -55,14 +55,7 @@
 
 <div class="auth-card">
   <div class="auth-logo">
-    <div class="auth-logo-icon">
-      {{-- SVG Scales of Justice --}}
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12 3v18M3 7l4 8a4 4 0 0 0 8 0l4-8"/>
-        <line x1="3" y1="7" x2="21" y2="7"/>
-        <line x1="8" y1="3" x2="16" y2="3"/>
-      </svg>
-    </div>
+    <div class="auth-logo-icon" style="font-size:22px;">⚖️</div>
     <div>
       <div class="brand">SIGINJAI</div>
       <div class="tagline">Sistem Informasi Konsultasi Hukum</div>
@@ -93,7 +86,7 @@
                oninput="validateEmail(this)" required>
         @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
         <div class="invalid-feedback" id="emailLoginHint" style="display:none;">
-          Format email tidak valid. Contoh: nama@gmail.com
+          Format email tidak valid. Contoh: <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="dbb5bab6ba9bbcb6bab2b7f5b8b4b6">[email&#160;protected]</a>
         </div>
       </div>
       <div class="form-group">
@@ -133,7 +126,7 @@
                oninput="validateEmail(this)" required>
         @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
         <div class="invalid-feedback" id="emailRegHint" style="display:none;">
-          Format email tidak valid. Contoh: nama@gmail.com
+          Format email tidak valid. Contoh: <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="046a656965446369656d682a676b69">[email&#160;protected]</a>
         </div>
       </div>
       <div class="form-group">
@@ -165,7 +158,7 @@
   </div>
 </div>
 
-<script>
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
   // SVG icons untuk show/hide password
   const eyeOpen  = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
   const eyeClosed = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
@@ -232,15 +225,4 @@
       { w:'0%',   color:'',               text:'' },
       { w:'25%',  color:'#c0392b',        text:'Terlalu lemah' },
       { w:'50%',  color:'#e67e22',        text:'Cukup' },
-      { w:'75%',  color:'#e8a020',        text:'Kuat' },
-      { w:'100%', color:'#1e8a5e',        text:'Sangat kuat' },
-    ];
-    const lv = val.length === 0 ? levels[0] : levels[Math.min(score, 4)];
-    bar.style.width      = lv.w;
-    bar.style.background = lv.color;
-    hint.textContent     = lv.text;
-    hint.style.color     = lv.color;
-  }
-</script>
-</body>
-</html>
+      { w:'75%',  color:'#e8a020'

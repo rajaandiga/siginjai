@@ -67,8 +67,8 @@
   @endif
 
   <div class="tab-switch">
-    <button class="tab-btn active" onclick="switchTab('login')">Masuk</button>
-    <button class="tab-btn"        onclick="switchTab('register')">Daftar</button>
+    <button class="tab-btn active" id="btn-login">Masuk</button>
+    <button class="tab-btn" id="btn-register">Daftar</button>
   </div>
 
   {{-- LOGIN --}}
@@ -93,7 +93,7 @@
         <label class="form-label">Password</label>
         <div class="password-wrap">
           <input class="form-input" type="password" name="password" id="loginPw" placeholder="••••••••" autocomplete="current-password">
-          <button type="button" class="toggle-pw" onclick="togglePw('loginPw', this)" aria-label="Tampilkan password">
+          <button type="button" class="toggle-pw" data-target="loginPw" aria-label="Tampilkan password">
             <svg id="loginPw-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
           </button>
         </div>
@@ -135,7 +135,7 @@
           <input class="form-input {{ $errors->has('password') ? 'is-invalid' : '' }}"
                  type="password" name="password" id="regPw" placeholder="Min. 6 karakter"
                  oninput="checkStrength(this.value)" autocomplete="new-password">
-          <button type="button" class="toggle-pw" onclick="togglePw('regPw', this)" aria-label="Tampilkan password">
+          <button type="button" class="toggle-pw" data-target="regPw" aria-label="Tampilkan password">
             <svg id="regPw-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
           </button>
         </div>
@@ -148,7 +148,7 @@
         <div class="password-wrap">
           <input class="form-input" type="password" name="password_confirmation"
                  id="regPwConfirm" placeholder="Ulangi password" autocomplete="new-password">
-          <button type="button" class="toggle-pw" onclick="togglePw('regPwConfirm', this)" aria-label="Tampilkan password">
+          <button type="button" class="toggle-pw" data-target="regPwConfirm" aria-label="Tampilkan password">
             <svg id="regPwConfirm-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
           </button>
         </div>
@@ -158,71 +158,96 @@
   </div>
 </div>
 
-<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
-  // SVG icons untuk show/hide password
-  const eyeOpen  = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
-  const eyeClosed = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
 
-  function togglePw(inputId, btn) {
-    const input = document.getElementById(inputId);
-    const show  = input.type === 'password';
-    input.type  = show ? 'text' : 'password';
-    btn.innerHTML = show ? eyeClosed : eyeOpen;
-  }
+    const eyeOpen  = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
+    const eyeClosed = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
 
-  function validateEmail(input) {
-    const pattern = /^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/;
-    const valid   = pattern.test(input.value);
-    const hintId  = input.closest('#tab-login') ? 'emailLoginHint' : 'emailRegHint';
-    const hint    = document.getElementById(hintId);
-    if (!valid && input.value.length > 0) {
-      input.classList.add('is-invalid');
-      if (hint) hint.style.display = 'block';
-    } else {
-      input.classList.remove('is-invalid');
-      if (hint) hint.style.display = 'none';
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach((b,i) =>
+        b.classList.toggle('active', (i===0&&tab==='login')||(i===1&&tab==='register')));
+      document.getElementById('tab-login').classList.toggle('active',    tab==='login');
+      document.getElementById('tab-register').classList.toggle('active', tab==='register');
     }
-  }
 
-  document.querySelectorAll('form').forEach(form => {
-    form.addEventListener('submit', function(e) {
-      const emailInput = this.querySelector('input[type="email"]');
-      if (emailInput) {
-        const pattern = /^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/;
-        if (!pattern.test(emailInput.value)) {
-          e.preventDefault();
-          emailInput.classList.add('is-invalid');
-          emailInput.focus();
-          const hintId = emailInput.closest('#tab-login') ? 'emailLoginHint' : 'emailRegHint';
-          const hint   = document.getElementById(hintId);
-          if (hint) hint.style.display = 'block';
-        }
-      }
+    document.getElementById('btn-login').addEventListener('click', function() { switchTab('login'); });
+    document.getElementById('btn-register').addEventListener('click', function() { switchTab('register'); });
+
+    document.querySelectorAll('.toggle-pw').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        const inputId = this.getAttribute('data-target');
+        const input = document.getElementById(inputId);
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        this.innerHTML = show ? eyeClosed : eyeOpen;
+      });
     });
+
+    function validateEmail(input) {
+      const pattern = /^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/;
+      const valid   = pattern.test(input.value);
+      const hintId  = input.closest('#tab-login') ? 'emailLoginHint' : 'emailRegHint';
+      const hint    = document.getElementById(hintId);
+      if (!valid && input.value.length > 0) {
+        input.classList.add('is-invalid');
+        if (hint) hint.style.display = 'block';
+      } else {
+        input.classList.remove('is-invalid');
+        if (hint) hint.style.display = 'none';
+      }
+    }
+
+    document.querySelectorAll('input[type="email"]').forEach(function(el) {
+      el.addEventListener('input', function() { validateEmail(this); });
+    });
+
+    document.querySelectorAll('form').forEach(function(form) {
+      form.addEventListener('submit', function(e) {
+        const emailInput = this.querySelector('input[type="email"]');
+        if (emailInput) {
+          const pattern = /^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/;
+          if (!pattern.test(emailInput.value)) {
+            e.preventDefault();
+            emailInput.classList.add('is-invalid');
+            emailInput.focus();
+            const hintId = emailInput.closest('#tab-login') ? 'emailLoginHint' : 'emailRegHint';
+            const hint   = document.getElementById(hintId);
+            if (hint) hint.style.display = 'block';
+          }
+        }
+      });
+    });
+
+    const regPw = document.getElementById('regPw');
+    if (regPw) regPw.addEventListener('input', function() { checkStrength(this.value); });
+
+    function checkStrength(val) {
+      const bar  = document.getElementById('pwBar');
+      const hint = document.getElementById('pwHint');
+      let score = 0;
+      if (val.length >= 6)  score++;
+      if (val.length >= 10) score++;
+      if (/[A-Z]/.test(val))        score++;
+      if (/[0-9]/.test(val))        score++;
+      if (/[^A-Za-z0-9]/.test(val)) score++;
+      const levels = [
+        { w:'0%',   color:'',        text:'' },
+        { w:'25%',  color:'#c0392b', text:'Terlalu lemah' },
+        { w:'50%',  color:'#e67e22', text:'Cukup' },
+        { w:'75%',  color:'#e8a020', text:'Kuat' },
+        { w:'100%', color:'#1e8a5e', text:'Sangat kuat' },
+      ];
+      const lv = val.length === 0 ? levels[0] : levels[Math.min(score, 4)];
+      bar.style.width      = lv.w;
+      bar.style.background = lv.color;
+      hint.textContent     = lv.text;
+      hint.style.color     = lv.color;
+    }
+
+    @if($errors->any() && old('name'))
+      switchTab('register');
+    @endif
+
   });
-
-  function switchTab(tab) {
-    document.querySelectorAll('.tab-btn').forEach((b,i) =>
-      b.classList.toggle('active', (i===0&&tab==='login')||(i===1&&tab==='register')));
-    document.getElementById('tab-login').classList.toggle('active',    tab==='login');
-    document.getElementById('tab-register').classList.toggle('active', tab==='register');
-  }
-
-  @if($errors->any() && old('name'))
-    switchTab('register');
-  @endif
-
-  function checkStrength(val) {
-    const bar  = document.getElementById('pwBar');
-    const hint = document.getElementById('pwHint');
-    let score = 0;
-    if (val.length >= 6)  score++;
-    if (val.length >= 10) score++;
-    if (/[A-Z]/.test(val))        score++;
-    if (/[0-9]/.test(val))        score++;
-    if (/[^A-Za-z0-9]/.test(val)) score++;
-    const levels = [
-      { w:'0%',   color:'',               text:'' },
-      { w:'25%',  color:'#c0392b',        text:'Terlalu lemah' },
-      { w:'50%',  color:'#e67e22',        text:'Cukup' },
-      { w:'75%',  color:'#e8a020'
+</script>

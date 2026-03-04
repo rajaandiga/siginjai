@@ -32,6 +32,17 @@
     </thead>
     <tbody>
       @forelse($consultations as $c)
+      @php
+        {{-- Normalisasi URL lampiran: mendukung path relatif maupun URL absolut lama --}}
+        $lampiranUrl = null;
+        if ($c->file_url) {
+            $lampiranUrl = str_starts_with($c->file_url, 'http')
+                ? $c->file_url
+                : asset($c->file_url);
+        } elseif ($c->file_path) {
+            $lampiranUrl = asset('storage/' . $c->file_path);
+        }
+      @endphp
       <tr>
         <td>
           <strong>{{ $c->user->name ?? '-' }}</strong><br>
@@ -41,8 +52,8 @@
         <td><span class="category-badge">{{ $c->category }}</span></td>
         <td><span class="truncate">{{ $c->question }}</span></td>
         <td style="max-width:160px;">
-          @if($c->file_url)
-            <a href="{{ $c->file_url }}" target="_blank"
+          @if($lampiranUrl)
+            <a href="{{ $lampiranUrl }}" target="_blank"
                title="{{ $c->file_name ?? 'Lampiran' }}"
                style="display:inline-flex;align-items:center;gap:5px;max-width:100%;font-size:12px;color:var(--primary);font-weight:600;text-decoration:none;overflow:hidden;">
               <span style="flex-shrink:0;">📎</span>
@@ -58,10 +69,25 @@
           </span>
         </td>
         <td style="white-space:nowrap;">
-          <button class="btn btn-primary btn-sm" onclick="openAnswerModal({{ $c->id }}, '{{ addslashes($c->user->name ?? '') }}', '{{ addslashes($c->question) }}', '{{ $c->category }}', '{{ $c->created_at->format('d M Y') }}', `{{ addslashes($c->answer ?? '') }}`, '{{ $c->file_url ?? '' }}', '{{ $c->file_name ?? '' }}')">
+          <button class="btn btn-primary btn-sm"
+            onclick="openAnswerModal(
+              {{ $c->id }},
+              '{{ addslashes($c->user->name ?? '') }}',
+              '{{ addslashes($c->question) }}',
+              '{{ $c->category }}',
+              '{{ $c->created_at->format('d M Y') }}',
+              `{{ addslashes($c->answer ?? '') }}`,
+              '{{ $lampiranUrl ?? '' }}',
+              '{{ addslashes($c->file_name ?? '') }}'
+            )">
             {{ $c->status === 'answered' ? '✏️ Edit' : '💬 Jawab' }}
           </button>
-          <button class="btn btn-danger btn-sm" onclick="confirmDelete('{{ route('admin.consultations.destroy', $c->id) }}', 'Hapus Konsultasi?', 'Konsultasi dari {{ addslashes($c->user->name ?? '') }} akan dihapus permanen.')">Hapus</button>
+          <button class="btn btn-danger btn-sm"
+            onclick="confirmDelete(
+              '{{ route('admin.consultations.destroy', $c->id) }}',
+              'Hapus Konsultasi?',
+              'Konsultasi dari {{ addslashes($c->user->name ?? 'pengguna ini') }} akan dihapus permanen.'
+            )">Hapus</button>
         </td>
       </tr>
       @empty
@@ -71,7 +97,7 @@
   </table>
 
   @if($consultations->hasPages())
-  <div style="padding:16px;">{{ $consultations->withQueryString()->links('vendor.pagination.simple-tailwind') }}</div>
+  <div style="padding:16px;">{{ $consultations->withQueryString()->links() }}</div>
   @endif
 </div>
 
@@ -95,10 +121,12 @@
         <div id="mFile" style="margin-top:10px;"></div>
       </div>
       <form id="answerForm" method="POST">
-        @csrf @method('POST')
+        @csrf
         <div class="form-group">
           <label class="form-label">Jawaban</label>
-          <textarea class="form-control" name="answer" id="mJawaban" placeholder="Tuliskan jawaban hukum di sini..." style="min-height:140px;"></textarea>
+          <textarea class="form-control" name="answer" id="mJawaban"
+                    placeholder="Tuliskan jawaban hukum di sini..."
+                    style="min-height:140px;"></textarea>
         </div>
         <div style="display:flex;gap:10px;justify-content:flex-end;">
           <button type="button" class="btn btn-secondary" onclick="closeModal('modalJawab')">Batal</button>
@@ -126,7 +154,7 @@ function openAnswerModal(id, name, question, category, date, answer, fileUrl, fi
                  color:var(--primary);font-weight:600;text-decoration:none;
                  max-width:100%;overflow:hidden;">
           <span style="flex-shrink:0;">📎</span>
-          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${fileName || 'Lampiran'}</span>
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${fileName || 'Lihat Lampiran'}</span>
        </a>` : '';
   openModal('modalJawab');
 }

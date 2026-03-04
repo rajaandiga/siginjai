@@ -46,6 +46,13 @@
   .nav-item.active { background: linear-gradient(135deg,rgba(232,160,32,0.2),rgba(232,160,32,0.1)); color: var(--accent-light); border: 1px solid rgba(232,160,32,0.25); }
   .nav-item .icon { width: 18px; text-align: center; font-size: 16px; flex-shrink: 0; }
   .nav-badge { margin-left: auto; background: var(--danger); color: white; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 10px; }
+
+  /* JDIH Button — special style */
+  .nav-item-jdih { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; color: rgba(255,255,255,0.75); font-size: 13.5px; font-weight: 600; cursor: pointer; transition: all 0.2s; margin-bottom: 2px; text-decoration: none; background: rgba(232,160,32,0.1); border: 1px solid rgba(232,160,32,0.2); }
+  .nav-item-jdih:hover { background: rgba(232,160,32,0.22); color: var(--accent-light); border-color: rgba(232,160,32,0.4); }
+  .nav-item-jdih .icon { width: 18px; text-align: center; font-size: 16px; flex-shrink: 0; }
+  .nav-divider { height: 1px; background: rgba(255,255,255,0.07); margin: 10px 0; }
+
   .sidebar-footer { padding: 12px; border-top: 1px solid rgba(255,255,255,0.08); }
   .btn-logout { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border-radius: 8px; color: rgba(255,120,100,0.7); font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; border: 1px solid rgba(255,120,100,0.2); background: transparent; font-family: inherit; }
   .btn-logout:hover { background: rgba(255,100,80,0.1); color: #ff8070; }
@@ -260,13 +267,20 @@
       <a href="{{ route('admin.consultations') }}"  class="nav-item {{ request()->routeIs('admin.consultations*') ? 'active' : '' }}"><span class="icon">📋</span> Konsultasi Privat</a>
       <a href="{{ route('admin.forum') }}"          class="nav-item {{ request()->routeIs('admin.forum') && !request()->routeIs('admin.forum.view') ? 'active' : '' }}"><span class="icon">💬</span> Kelola Forum</a>
       <a href="{{ route('admin.forum.view') }}"     class="nav-item {{ request()->routeIs('admin.forum.view')     ? 'active' : '' }}"><span class="icon">🌐</span> Lihat Forum</a>
-      <a href="{{ route('admin.export') }}" class="nav-item {{ request()->routeIs('admin.export') ? 'active' : '' }}"><span class="icon">📥</span> Export Rekap</a>
+      <a href="{{ route('admin.export') }}"         class="nav-item {{ request()->routeIs('admin.export') ? 'active' : '' }}"><span class="icon">📥</span> Export Rekap</a>
 
     @else
       <div class="nav-section-label">Menu</div>
       <a href="{{ route('user.consultation') }}" class="nav-item {{ request()->routeIs('user.consultation')  ? 'active' : '' }}"><span class="icon">✍️</span> Input Pertanyaan</a>
       <a href="{{ route('user.history') }}"      class="nav-item {{ request()->routeIs('user.history')       ? 'active' : '' }}"><span class="icon">🕐</span> Riwayat Konsultasi</a>
-      <a href="{{ route('user.forum') }}"        class="nav-item {{ request()->routeIs('user.forum*')        ? 'active' : '' }}"><span class="icon">💬</span> Forum Publik</a>
+      <a href="{{ route('user.forum') }}"        class="nav-item {{ request()->routeIs('user.forum*')        ? 'active' : '' }}"><span class="icon">💬</span> Forum Tanya Jawab</a>
+
+      <div class="nav-divider"></div>
+      <div class="nav-section-label">Referensi Hukum</div>
+      <a href="https://jdih.bps.go.id/public/" target="_blank" class="nav-item-jdih">
+        <span class="icon">📚</span> JDIH BPS
+        <svg style="margin-left:auto;opacity:0.6;" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      </a>
     @endif
   </nav>
   <div class="sidebar-footer">
@@ -332,8 +346,8 @@
   }
 
   // Auto-show toast dari session flash
-  @if(session('success')) showToast("{{ session('success') }}", 'success'); @endif
-  @if(session('error'))   showToast("{{ session('error') }}",   'error');   @endif
+  @if(session('success')) showToast("{{ addslashes(session('success')) }}", 'success'); @endif
+  @if(session('error'))   showToast("{{ addslashes(session('error')) }}",   'error');   @endif
 
   // Confirm dialog
   function confirmDelete(url, title, sub) {

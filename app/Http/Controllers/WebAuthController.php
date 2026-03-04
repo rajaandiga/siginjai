@@ -102,19 +102,26 @@ class WebAuthController extends Controller
             'email.email'    => 'Format email tidak valid. Contoh: nama@gmail.com',
         ]);
 
-        $request->merge(['email' => strtolower(trim($request->email))]);
+        // Normalisasi email sebelum dikirim ke broker
+        $email = strtolower(trim($request->email));
+        $request->merge(['email' => $email]);
 
-        $status = Password::sendResetLink($request->only('email'));
+        // Cek apakah email terdaftar — tetapi JANGAN bocorkan info ini ke user
+        // Tetap jalankan sendResetLink meski email tidak ada, agar tidak bisa di-enumerate
+        Password::sendResetLink($request->only('email'));
 
-        // Selalu tampilkan pesan sama — tidak bocorkan apakah email terdaftar
-        return back()->with('status', 'Jika email tersebut terdaftar, link reset password akan segera dikirim ke inbox Anda. Cek juga folder spam.');
+        // Selalu tampilkan pesan yang sama — cegah user enumeration
+        return back()->with('status',
+            'Jika email tersebut terdaftar, tautan reset password akan segera dikirimkan ke inbox Anda. ' .
+            'Mohon periksa juga folder Spam atau Promosi.'
+        );
     }
 
     public function showResetForm(Request $request, $token)
     {
         return view('auth.reset-password', [
             'token' => $token,
-            'email' => $request->email,
+            'email' => $request->email ?? '',
         ]);
     }
 
@@ -125,10 +132,16 @@ class WebAuthController extends Controller
             'email'    => 'required|email:rfc|max:255',
             'password' => 'required|min:8|confirmed',
         ], [
+            'token.required'     => 'Token reset tidak valid.',
+            'email.required'     => 'Email harus diisi.',
+            'email.email'        => 'Format email tidak valid.',
+            'password.required'  => 'Password baru harus diisi.',
             'password.min'       => 'Password baru minimal 8 karakter.',
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
-            'email.email'        => 'Format email tidak valid.',
         ]);
+
+        // Normalisasi email
+        $request->merge(['email' => strtolower(trim($request->email))]);
 
         $status = Password::reset(
             $request->only('email', 'password', 'password_confirmation', 'token'),
@@ -137,15 +150,28 @@ class WebAuthController extends Controller
                     'password'       => Hash::make($password),
                     'remember_token' => Str::random(60),
                 ])->save();
+
                 event(new PasswordReset($user));
             }
         );
 
         if ($status === Password::PASSWORD_RESET) {
             return redirect()->route('login')
-                ->with('success', 'Password berhasil direset! Silakan masuk dengan password baru.');
+                ->with('success', 'Password berhasil diperbarui! Silakan masuk dengan password baru Anda.');
         }
 
-        return back()->withErrors(['email' => 'Link reset tidak valid atau sudah kadaluarsa. Silakan minta link baru.']);
+        // Petakan kode error ke pesan Indonesia
+        $errorMessages = [
+            Password::INVALID_TOKEN => 'Tautan reset tidak valid atau sudah kedaluwarsa. Silakan minta tautan baru.',
+            Password::INVALID_USER  => 'Email tidak ditemukan dalam sistem kami.',
+            Password::RESET_THROTTLED => 'Terlalu banyak percobaan. Mohon tunggu beberapa saat sebelum mencoba lagi.',
+        ];
+
+        $errorMessage = $errorMessages[$status]
+            ?? 'Gagal mereset password. Silakan coba lagi.';
+
+        return back()
+            ->withInput($request->only('email'))
+            ->withErrors(['email' => $errorMessage]);
     }
 }

@@ -42,7 +42,9 @@ class WebConsultationController extends Controller
     {
         $request->validate(['answer' => 'required|string|min:5']);
         Consultation::findOrFail($id)->update([
-            'answer' => $request->answer, 'status' => 'answered', 'answered_at' => now(),
+            'answer'      => $request->answer,
+            'status'      => 'answered',
+            'answered_at' => now(),
         ]);
         return back()->with('success', 'Jawaban berhasil disimpan.');
     }
@@ -50,7 +52,10 @@ class WebConsultationController extends Controller
     public function destroy($id)
     {
         $c = Consultation::findOrFail($id);
-        if ($c->file_path) Storage::disk('public')->delete($c->file_path);
+        // Hapus file lampiran jika ada
+        if ($c->file_path && Storage::disk('public')->exists($c->file_path)) {
+            Storage::disk('public')->delete($c->file_path);
+        }
         $c->delete();
         return back()->with('success', 'Konsultasi berhasil dihapus.');
     }
@@ -135,9 +140,11 @@ class WebConsultationController extends Controller
             $sheet->setCellValue('F'.$row, $c->question);
             if ($c->file_url) {
                 $displayName = $c->file_name ?? 'Lihat Lampiran';
-                $fullUrl     = str_starts_with($c->file_url, 'http')
-                    ? $c->file_url
-                    : config('app.url') . $c->file_url;
+                // Pastikan URL absolut
+                $fullUrl = $c->file_url;
+                if (!str_starts_with($fullUrl, 'http')) {
+                    $fullUrl = rtrim(config('app.url'), '/') . '/' . ltrim($fullUrl, '/');
+                }
                 $sheet->setCellValue('G'.$row, $displayName);
                 $sheet->getCell('G'.$row)->getHyperlink()->setUrl($fullUrl);
                 $sheet->getStyle('G'.$row)->applyFromArray([
@@ -197,16 +204,21 @@ class WebConsultationController extends Controller
         elseif ($request->date_to)
             $suffix = '_sampai_'.str_replace('-','',$request->date_to);
 
+        // Nama file tetap rekap_konsultasi_...
         $fileName = 'rekap_konsultasi'.$suffix.'.xlsx';
         $writer   = new Xlsx($spreadsheet);
 
-        return response()->streamDownload(function () use ($writer) {
-            $writer->save('php://output');
-        }, $fileName, [
-            'Content-Type'        => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-            'Content-Disposition' => 'attachment; filename="'.$fileName.'"',
-            'Cache-Control'       => 'max-age=0',
-        ]);
+        // ── FIX: Gunakan file temp lalu stream, hindari masalah output buffer ──
+        $tempFile = tempnam(sys_get_temp_dir(), 'siginjai_');
+        $writer->save($tempFile);
+
+        return response()->download($tempFile, $fileName, [
+            'Content-Type'              => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Content-Disposition'       => 'attachment; filename="' . $fileName . '"',
+            'Cache-Control'             => 'max-age=0, no-cache, no-store, must-revalidate',
+            'Pragma'                    => 'no-cache',
+            'Expires'                   => '0',
+        ])->deleteFileAfterSend(true);
     }
 
     public function userIndex()
@@ -222,17 +234,27 @@ class WebConsultationController extends Controller
             'lampiran' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:5120',
         ], [
             'question.min'   => 'Pertanyaan minimal 10 karakter.',
-            'lampiran.mimes' => 'Format file tidak didukung.',
+            'lampiran.mimes' => 'Format file tidak didukung. Gunakan PDF, DOC, DOCX, JPG, atau PNG.',
             'lampiran.max'   => 'Ukuran file maksimal 5MB.',
         ]);
 
         $fileName = $fileUrl = $filePath = null;
+
         if ($request->hasFile('lampiran') && $request->file('lampiran')->isValid()) {
-            $file       = $request->file('lampiran');
-            $uniqueName = time().'_'.preg_replace('/[^a-zA-Z0-9._-]/','_',$file->getClientOriginalName());
-            $filePath   = $file->storeAs('lampiran', $uniqueName, 'public');
-            $fileName   = $file->getClientOriginalName();
-            $fileUrl    = url(Storage::url($filePath));
+            $file = $request->file('lampiran');
+
+            // Sanitasi nama file: hilangkan karakter berbahaya
+            $originalName = $file->getClientOriginalName();
+            $safeName     = preg_replace('/[^a-zA-Z0-9.\-_]/', '_', $originalName);
+            $uniqueName   = time() . '_' . $safeName;
+
+            // Simpan ke storage/app/public/lampiran
+            $filePath = $file->storeAs('lampiran', $uniqueName, 'public');
+
+            if ($filePath) {
+                $fileName = $originalName; // nama asli untuk tampilan
+                $fileUrl  = Storage::url($filePath); // path relatif: /storage/lampiran/...
+            }
         }
 
         Consultation::create([
@@ -241,7 +263,7 @@ class WebConsultationController extends Controller
             'question'  => $request->question,
             'status'    => 'pending',
             'file_name' => $fileName,
-            'file_url'  => $fileUrl,
+            'file_url'  => $fileUrl,   // simpan sebagai path relatif, bukan URL absolut
             'file_path' => $filePath,
         ]);
 

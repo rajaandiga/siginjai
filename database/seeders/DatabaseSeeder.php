@@ -11,7 +11,6 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         // Buat akun admin default
-        // PENTING: ganti password setelah deploy!
         User::updateOrCreate(
             ['email' => env('ADMIN_EMAIL', 'admin@siginjai.id')],
             [

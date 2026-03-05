@@ -253,7 +253,7 @@ class WebConsultationController extends Controller
 
             if ($filePath) {
                 $fileName = $originalName; // nama asli untuk tampilan
-                $fileUrl  = Storage::url($filePath); // path relatif: /storage/lampiran/...
+                $fileUrl  = asset('storage/' . $filePath); // URL absolut agar bisa dibuka dari mana saja
             }
         }
 
@@ -263,7 +263,7 @@ class WebConsultationController extends Controller
             'question'  => $request->question,
             'status'    => 'pending',
             'file_name' => $fileName,
-            'file_url'  => $fileUrl,   // simpan sebagai path relatif, bukan URL absolut
+            'file_url'  => $fileUrl,   // simpan URL absolut agar portabel
             'file_path' => $filePath,
         ]);
 

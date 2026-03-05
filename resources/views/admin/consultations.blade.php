@@ -33,7 +33,7 @@
     <tbody>
       @forelse($consultations as $c)
       @php
-        {{-- Normalisasi URL lampiran: mendukung path relatif maupun URL absolut lama --}}
+        // Normalisasi URL lampiran: mendukung path relatif maupun URL absolut lama
         $lampiranUrl = null;
         if ($c->file_url) {
             $lampiranUrl = str_starts_with($c->file_url, 'http')

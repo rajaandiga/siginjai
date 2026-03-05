@@ -108,7 +108,11 @@ class WebAuthController extends Controller
 
         // Cek apakah email terdaftar — tetapi JANGAN bocorkan info ini ke user
         // Tetap jalankan sendResetLink meski email tidak ada, agar tidak bisa di-enumerate
-        Password::sendResetLink($request->only('email'));
+        try {
+            Password::sendResetLink($request->only('email'));
+        } catch (\Exception $e) {
+            \Log::error('[ResetPassword] Gagal kirim email reset: ' . $e->getMessage());
+        }
 
         // Selalu tampilkan pesan yang sama — cegah user enumeration
         return back()->with('status',

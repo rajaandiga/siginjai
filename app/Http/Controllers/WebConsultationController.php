@@ -275,4 +275,56 @@ class WebConsultationController extends Controller
         $consultations = Consultation::where('user_id', session('user.id'))->latest()->get();
         return view('user.history', compact('consultations'));
     }
+
+    public function update(Request $request, $id)
+    {
+        $c = Consultation::findOrFail($id);
+
+        // Hanya pemilik yang bisa edit
+        if ($c->user_id !== session('user.id')) abort(403);
+
+        // Tidak bisa edit jika sudah dijawab
+        if ($c->status === 'answered') {
+            return back()->with('error', 'Konsultasi yang sudah dijawab tidak dapat diedit.');
+        }
+
+        $request->validate([
+            'category' => 'required|string',
+            'question' => 'required|string|min:10',
+            'lampiran' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:5120',
+        ], [
+            'question.min'   => 'Pertanyaan minimal 10 karakter.',
+            'lampiran.mimes' => 'Format file tidak didukung. Gunakan PDF, DOC, DOCX, JPG, atau PNG.',
+            'lampiran.max'   => 'Ukuran file maksimal 5MB.',
+        ]);
+
+        $data = [
+            'category' => $request->category,
+            'question' => $request->question,
+        ];
+
+        // Ganti file jika ada upload baru
+        if ($request->hasFile('lampiran') && $request->file('lampiran')->isValid()) {
+            // Hapus file lama
+            if ($c->file_path && Storage::disk('public')->exists($c->file_path)) {
+                Storage::disk('public')->delete($c->file_path);
+            }
+
+            $file         = $request->file('lampiran');
+            $originalName = $file->getClientOriginalName();
+            $safeName     = preg_replace('/[^a-zA-Z0-9.\-_]/', '_', $originalName);
+            $uniqueName   = time() . '_' . $safeName;
+            $filePath     = $file->storeAs('lampiran', $uniqueName, 'public');
+
+            if ($filePath) {
+                $data['file_name'] = $originalName;
+                $data['file_url']  = asset('storage/' . $filePath);
+                $data['file_path'] = $filePath;
+            }
+        }
+
+        $c->update($data);
+
+        return back()->with('success', 'Konsultasi berhasil diperbarui.');
+    }
 }

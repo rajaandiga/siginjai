@@ -4,13 +4,25 @@
 @section('page-meta', 'Pertanyaan dan jawaban yang bersifat pribadi')
 
 @section('content')
+
+@if(session('success'))
+  <div style="background:#d1fae5;border:1px solid #6ee7b7;color:#065f46;padding:12px 18px;border-radius:8px;margin-bottom:16px;font-size:14px;">
+    ✅ {{ session('success') }}
+  </div>
+@endif
+@if(session('error'))
+  <div style="background:#fee2e2;border:1px solid #fca5a5;color:#991b1b;padding:12px 18px;border-radius:8px;margin-bottom:16px;font-size:14px;">
+    ❌ {{ session('error') }}
+  </div>
+@endif
+
 @forelse($consultations as $c)
 <div class="riwayat-item">
   <div class="ri-header">
     <span class="category-badge">{{ $c->category }}</span>
     <span style="font-size:11px;color:var(--text-muted);">{{ $c->created_at->format('d M Y, H:i') }}</span>
   </div>
-  <div class="ri-question">{{ $c->question }}</div>
+  <div class="ri-question">{!! nl2br(e($c->question)) !!}</div>
 
   @if($c->file_url)
     <div style="margin-top:10px;">
@@ -49,10 +61,16 @@
   @if($c->status === 'answered')
     <div class="ri-answer">
       <div class="ri-answer-label">&#10003; Dijawab &mdash; {{ $c->answered_at?->format('d M Y') }}</div>
-      <div class="ri-answer-text">{{ $c->answer }}</div>
+      <div class="ri-answer-text">{!! nl2br(e($c->answer)) !!}</div>
     </div>
   @else
     <div class="ri-no-answer">&#9203; Menunggu jawaban dari konsultan...</div>
+    <div style="margin-top:10px;">
+      <button class="btn btn-secondary btn-sm"
+        onclick="openEditKonsultasi({{ $c->id }}, '{{ addslashes($c->category) }}', `{{ addslashes($c->question) }}`)">
+        ✏️ Edit Konsultasi
+      </button>
+    </div>
   @endif
 </div>
 @empty
@@ -62,4 +80,54 @@
   <a href="{{ route('user.consultation') }}" class="btn btn-primary" style="margin-top:16px;display:inline-flex;">Ajukan Pertanyaan &rarr;</a>
 </div>
 @endforelse
+
+{{-- MODAL EDIT KONSULTASI --}}
+<div id="modalEditKonsultasi" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center;">
+  <div style="background:var(--card-bg,#fff);border-radius:12px;padding:28px;width:100%;max-width:540px;margin:16px;box-shadow:0 8px 32px rgba(0,0,0,.18);max-height:90vh;overflow-y:auto;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+      <div style="font-size:16px;font-weight:700;color:var(--primary);">✏️ Edit Konsultasi</div>
+      <button onclick="closeEditKonsultasi()" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-muted);">✕</button>
+    </div>
+    <form id="editKonsultasiForm" method="POST" enctype="multipart/form-data">
+      @csrf
+      @method('PUT')
+      <div class="form-group">
+        <label class="form-label">Kategori Hukum</label>
+        <select class="form-control" name="category" id="editKonsultasiCategory">
+          @foreach(['Pidana','Perdata','Keluarga','Ketenagakerjaan','Administrasi Negara','Bisnis','Lainnya'] as $cat)
+            <option value="{{ $cat }}">{{ $cat }}</option>
+          @endforeach
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Pertanyaan</label>
+        <textarea class="form-control" name="question" id="editKonsultasiQuestion" style="min-height:120px;"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Ganti Lampiran <span style="font-size:11px;color:var(--text-muted);">(opsional, kosongkan jika tidak ingin mengubah)</span></label>
+        <input class="form-control" type="file" name="lampiran" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" style="padding:8px 14px;">
+        <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">Format: PDF, DOC, DOCX, JPG, PNG — Maks. 5MB</div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px;">
+        <button type="button" class="btn btn-secondary" onclick="closeEditKonsultasi()">Batal</button>
+        <button type="submit" class="btn btn-primary">💾 Simpan Perubahan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 @endsection
+
+@push('scripts')
+<script>
+  function openEditKonsultasi(id, category, question) {
+    document.getElementById('editKonsultasiCategory').value = category;
+    document.getElementById('editKonsultasiQuestion').value = question;
+    document.getElementById('editKonsultasiForm').action = `/history/${id}`;
+    document.getElementById('modalEditKonsultasi').style.display = 'flex';
+  }
+  function closeEditKonsultasi() {
+    document.getElementById('modalEditKonsultasi').style.display = 'none';
+  }
+</script>
+@endpush

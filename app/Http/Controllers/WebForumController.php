@@ -103,4 +103,29 @@ class WebForumController extends Controller
         $comment->delete();
         return back()->with('success', 'Komentar berhasil dihapus.');
     }
+
+    public function update(Request $request, $id)
+    {
+        $post = ForumPost::findOrFail($id);
+
+        // Hanya pemilik yang bisa edit
+        if ($post->user_id !== session('user.id')) abort(403);
+
+        // Tidak bisa edit jika sudah dijawab
+        if ($post->status === 'answered') {
+            return back()->with('error', 'Pertanyaan yang sudah dijawab tidak dapat diedit.');
+        }
+
+        $request->validate([
+            'category' => 'required|string',
+            'question' => 'required|string|min:10',
+        ], ['question.min' => 'Pertanyaan minimal 10 karakter.']);
+
+        $post->update([
+            'category' => $request->category,
+            'question' => $request->question,
+        ]);
+
+        return back()->with('success', 'Pertanyaan berhasil diperbarui.');
+    }
 }

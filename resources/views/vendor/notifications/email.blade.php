@@ -69,7 +69,7 @@
                   <tr>
                     <td style="background:#fff8ec;border:1px solid rgba(232,160,32,0.3);border-radius:10px;padding:14px 16px;">
                       <p style="margin:0;font-size:13px;color:#c07a10;font-weight:600;">
-                        ⏱️ Link ini akan kadaluarsa dalam <strong>60 menit</strong>.
+                        ⏱️ Link ini akan kadaluarsa dalam <strong>5 menit</strong>.
                       </p>
                     </td>
                   </tr>

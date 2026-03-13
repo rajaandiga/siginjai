@@ -45,9 +45,11 @@ Route::middleware('web.auth')->name('user.')->group(function () {
     Route::get('/consultation',  [WebConsultationController::class, 'userIndex'])->name('consultation');
     Route::post('/consultation', [WebConsultationController::class, 'store'])->name('consultation.store');
     Route::get('/history',       [WebConsultationController::class, 'history'])->name('history');
+    Route::put('/history/{id}',  [WebConsultationController::class, 'update'])->name('consultation.update');
 
     Route::get('/forum',                  [WebForumController::class, 'userIndex'])->name('forum');
     Route::post('/forum',                 [WebForumController::class, 'store'])->name('forum.store');
     Route::post('/forum/{id}/comments',   [WebForumController::class, 'storeComment'])->name('forum.comment');
     Route::delete('/forum/comments/{id}', [WebForumController::class, 'destroyOwnComment'])->name('forum.comment.destroy');
+    Route::put('/forum/{id}',             [WebForumController::class, 'update'])->name('forum.update');
 });

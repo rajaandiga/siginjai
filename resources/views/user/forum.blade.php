@@ -76,12 +76,12 @@
     <span class="forum-date">📅 {{ $p->created_at->format('d M Y') }}</span>
   </div>
 
-  <div class="forum-question">{{ $p->question }}</div>
+  <div class="forum-question">{!! nl2br(e($p->question)) !!}</div>
 
   @if($p->status === 'answered')
     <div class="forum-answer-box">
       <div class="forum-answer-label">✅ Jawaban Konsultan — {{ $p->answered_at?->format('d M Y') }}</div>
-      <div class="forum-answer-text">{{ $p->answer }}</div>
+      <div class="forum-answer-text">{!! nl2br(e($p->answer)) !!}</div>
     </div>
   @else
     <div class="forum-pending-box">⏳ Pertanyaan ini sedang menunggu jawaban dari konsultan.</div>
@@ -91,6 +91,11 @@
     <button class="btn-toggle-comments" onclick="toggleComments({{ $p->id }})">
       💬 Komentar ({{ $p->comments->count() }})
     </button>
+    @if($p->user_id === session('user.id') && $p->status === 'pending')
+      <button class="btn btn-secondary btn-sm" onclick="openEditModal({{ $p->id }}, '{{ addslashes($p->category) }}', `{{ addslashes($p->question) }}`)">
+        ✏️ Edit
+      </button>
+    @endif
   </div>
 
   {{-- KOMENTAR --}}
@@ -100,7 +105,7 @@
       <div class="comment-avatar">{{ strtoupper(substr($c->user->name ?? '?', 0, 1)) }}</div>
       <div class="comment-bubble">
         <div class="comment-name">{{ $c->user->name ?? '-' }}</div>
-        <div class="comment-text">{{ $c->comment }}</div>
+        <div class="comment-text">{!! nl2br(e($c->comment)) !!}</div>
         <div class="comment-date">{{ $c->created_at->format('d M Y, H:i') }}</div>
         @if($c->user_id === session('user.id'))
           <button class="comment-delete"
@@ -128,6 +133,37 @@
 @if($posts->hasPages())
 <div class="pagination">{{ $posts->withQueryString()->links() }}</div>
 @endif
+
+{{-- MODAL EDIT PERTANYAAN --}}
+<div id="modalEditForum" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center;">
+  <div style="background:var(--card-bg,#fff);border-radius:12px;padding:28px;width:100%;max-width:520px;margin:16px;box-shadow:0 8px 32px rgba(0,0,0,.18);">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+      <div style="font-size:16px;font-weight:700;color:var(--primary);">✏️ Edit Pertanyaan</div>
+      <button onclick="closeEditModal()" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-muted);">✕</button>
+    </div>
+    <form id="editForm" method="POST">
+      @csrf
+      @method('PUT')
+      <div class="form-group">
+        <label class="form-label">Kategori Hukum</label>
+        <select class="form-control" name="category" id="editCategory">
+          @foreach(['Pidana','Perdata','Keluarga','Ketenagakerjaan','Administrasi Negara','Bisnis','Lainnya'] as $cat)
+            <option value="{{ $cat }}">{{ $cat }}</option>
+          @endforeach
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Pertanyaan Anda</label>
+        <textarea class="form-control" name="question" id="editQuestion" style="min-height:120px;"></textarea>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button type="button" class="btn btn-secondary" onclick="closeEditModal()">Batal</button>
+        <button type="submit" class="btn btn-primary">💾 Simpan Perubahan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 @endsection
 
 @push('scripts')
@@ -142,5 +178,16 @@
 
   // Auto-buka form jika ada error validasi
   @if($errors->any()) toggleForumForm(); @endif
+
+  function openEditModal(id, category, question) {
+    document.getElementById('editCategory').value = category;
+    document.getElementById('editQuestion').value = question;
+    document.getElementById('editForm').action = `/forum/${id}`;
+    document.getElementById('modalEditForum').style.display = 'flex';
+  }
+
+  function closeEditModal() {
+    document.getElementById('modalEditForum').style.display = 'none';
+  }
 </script>
 @endpush

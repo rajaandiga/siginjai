@@ -35,12 +35,12 @@
     <span class="forum-date">📅 {{ $p->created_at->format('d M Y') }}</span>
   </div>
 
-  <div class="forum-question">{{ $p->question }}</div>
+  <div class="forum-question">{!! nl2br(e($p->question)) !!}</div>
 
   @if($p->status === 'answered')
     <div class="forum-answer-box">
       <div class="forum-answer-label">✅ Jawaban Konsultan — {{ $p->answered_at?->format('d M Y') }}</div>
-      <div class="forum-answer-text">{{ $p->answer }}</div>
+      <div class="forum-answer-text">{!! nl2br(e($p->answer)) !!}</div>
     </div>
   @else
     <div class="forum-pending-box">⏳ Pertanyaan ini sedang menunggu jawaban dari konsultan.</div>
@@ -66,7 +66,7 @@
           {{ $c->user->name ?? '-' }}
           <span style="font-size:10px;color:var(--text-muted);font-weight:400;">({{ $c->user->email ?? '' }})</span>
         </div>
-        <div class="comment-text">{{ $c->comment }}</div>
+        <div class="comment-text">{!! nl2br(e($c->comment)) !!}</div>
         <div class="comment-date">{{ $c->created_at->format('d M Y, H:i') }}</div>
         <button class="comment-delete"
           onclick="confirmDelete('{{ route('admin.comments.destroy', $c->id) }}', 'Hapus Komentar?', 'Komentar ini akan dihapus permanen.')"

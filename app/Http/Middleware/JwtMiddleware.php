@@ -23,6 +23,9 @@ class JwtMiddleware
                 ], 401);
             }
 
+            $request->setUserResolver(fn () => $user);
+            auth()->setUser($user);
+
         } catch (TokenExpiredException $e) {
             return response()->json([
                 'status'  => 'error',

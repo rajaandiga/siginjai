@@ -236,7 +236,62 @@
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
   ::-webkit-scrollbar-thumb:hover { background: var(--text-light); }
-  @media (max-width: 768px) { .stats-grid { grid-template-columns: 1fr; } .sidebar { width: 200px; } --sidebar-w: 200px; .content { padding: 16px; } }
+
+  .btn-toggle-sidebar {
+    display: none;
+    background: none;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 11px;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    color: var(--primary);
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .btn-toggle-sidebar:hover {
+    background: var(--surface-2);
+    border-color: var(--primary);
+  }
+  .sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 20, 40, 0.5);
+    z-index: 999;
+  }
+  @media (max-width: 768px) {
+    .btn-toggle-sidebar { display: flex; align-items: center; justify-content: center; }
+    .sidebar {
+      transform: translateX(-100%);
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 1000;
+    }
+    .sidebar.open {
+      transform: translateX(0);
+    }
+    .sidebar-backdrop.open {
+      display: block;
+    }
+    .main {
+      margin-left: 0;
+    }
+    .topbar-date {
+      display: none;
+    }
+    .topbar {
+      padding: 12px 16px;
+    }
+    .content {
+      padding: 16px;
+    }
+    .stats-grid {
+      grid-template-columns: 1fr;
+    }
+    .table-card {
+      overflow-x: auto;
+    }
+  }
 </style>
 @stack('styles')
 </head>
@@ -291,12 +346,17 @@
   </div>
 </div>
 
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
 {{-- MAIN --}}
 <div class="main">
   <div class="topbar">
-    <div>
-      <div class="topbar-title">@yield('page-title', 'SIGINJAI')</div>
-      <div class="topbar-meta">@yield('page-meta', 'Sistem Informasi Konsultasi Hukum')</div>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <button type="button" class="btn-toggle-sidebar" id="sidebarToggle" aria-label="Buka Menu">☰</button>
+      <div>
+        <div class="topbar-title">@yield('page-title', 'SIGINJAI')</div>
+        <div class="topbar-meta">@yield('page-meta', 'Sistem Informasi Konsultasi Hukum')</div>
+      </div>
     </div>
     <div class="topbar-date" id="topbarDate"></div>
   </div>
@@ -368,6 +428,21 @@
   function toggleComments(id) {
     const el = document.getElementById('comments-' + id);
     el.classList.toggle('open');
+  }
+
+  // Sidebar Mobile Toggle
+  const sidebarEl = document.querySelector('.sidebar');
+  const backdropEl = document.getElementById('sidebarBackdrop');
+  const toggleBtnEl = document.getElementById('sidebarToggle');
+  if (toggleBtnEl && sidebarEl && backdropEl) {
+    toggleBtnEl.addEventListener('click', function() {
+      sidebarEl.classList.toggle('open');
+      backdropEl.classList.toggle('open');
+    });
+    backdropEl.addEventListener('click', function() {
+      sidebarEl.classList.remove('open');
+      backdropEl.classList.remove('open');
+    });
   }
 
   // Auto-dismiss alerts

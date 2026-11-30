@@ -66,8 +66,10 @@
   @else
     <div class="ri-no-answer">&#9203; Menunggu jawaban dari konsultan...</div>
     <div style="margin-top:10px;">
-      <button class="btn btn-secondary btn-sm"
-        onclick="openEditKonsultasi({{ $c->id }}, '{{ addslashes($c->category) }}', `{{ addslashes($c->question) }}`)">
+      <button class="btn btn-secondary btn-sm btn-edit-konsultasi"
+        data-id="{{ $c->id }}"
+        data-category="{{ $c->category }}"
+        data-question="{{ $c->question }}">
         ✏️ Edit Konsultasi
       </button>
     </div>
@@ -129,5 +131,14 @@
   function closeEditKonsultasi() {
     document.getElementById('modalEditKonsultasi').style.display = 'none';
   }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.btn-edit-konsultasi').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        const d = this.dataset;
+        openEditKonsultasi(d.id, d.category, d.question);
+      });
+    });
+  });
 </script>
 @endpush

@@ -69,17 +69,15 @@
           </span>
         </td>
         <td style="white-space:nowrap;">
-          <button class="btn btn-primary btn-sm"
-            onclick="openAnswerModal(
-              {{ $c->id }},
-              '{{ addslashes($c->user->name ?? '') }}',
-              '{{ addslashes($c->question) }}',
-              '{{ $c->category }}',
-              '{{ $c->created_at->format('d M Y') }}',
-              `{{ addslashes($c->answer ?? '') }}`,
-              '{{ $lampiranUrl ?? '' }}',
-              '{{ addslashes($c->file_name ?? '') }}'
-            )">
+          <button class="btn btn-primary btn-sm btn-answer-modal"
+            data-id="{{ $c->id }}"
+            data-name="{{ $c->user->name ?? '' }}"
+            data-question="{{ $c->question }}"
+            data-category="{{ $c->category }}"
+            data-date="{{ $c->created_at->format('d M Y') }}"
+            data-answer="{{ $c->answer ?? '' }}"
+            data-file-url="{{ $lampiranUrl ?? '' }}"
+            data-file-name="{{ $c->file_name ?? '' }}">
             {{ $c->status === 'answered' ? '✏️ Edit' : '💬 Jawab' }}
           </button>
           <button class="btn btn-danger btn-sm"
@@ -158,5 +156,14 @@ function openAnswerModal(id, name, question, category, date, answer, fileUrl, fi
        </a>` : '';
   openModal('modalJawab');
 }
+
+document.addEventListener('DOMContentLoaded', function() {
+  document.querySelectorAll('.btn-answer-modal').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      const d = this.dataset;
+      openAnswerModal(d.id, d.name, d.question, d.category, d.date, d.answer, d.fileUrl, d.fileName);
+    });
+  });
+});
 </script>
 @endpush

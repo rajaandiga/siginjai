@@ -34,7 +34,13 @@
         <td style="text-align:center;">{{ $p->comments->count() }}</td>
         <td><span class="badge {{ $p->status==='answered' ? 'badge-answered' : 'badge-pending' }}">{{ $p->status==='answered' ? '✓ Terjawab' : '⏳ Pending' }}</span></td>
         <td style="white-space:nowrap;">
-          <button class="btn btn-primary btn-sm" onclick="openForumModal({{ $p->id }}, '{{ addslashes($p->user->name ?? '') }}', '{{ addslashes($p->question) }}', '{{ $p->category }}', '{{ $p->created_at->format('d M Y') }}', `{{ addslashes($p->answer ?? '') }}`)">
+          <button class="btn btn-primary btn-sm btn-forum-modal"
+            data-id="{{ $p->id }}"
+            data-name="{{ $p->user->name ?? '' }}"
+            data-question="{{ $p->question }}"
+            data-category="{{ $p->category }}"
+            data-date="{{ $p->created_at->format('d M Y') }}"
+            data-answer="{{ $p->answer ?? '' }}">
             {{ $p->status==='answered' ? '✏️ Edit' : '💬 Jawab' }}
           </button>
           <button class="btn btn-danger btn-sm" onclick="confirmDelete('{{ route('admin.forum.destroy', $p->id) }}', 'Hapus Postingan?', 'Postingan beserta semua komentarnya akan dihapus.')">Hapus</button>
@@ -96,5 +102,14 @@ function openForumModal(id, name, question, category, date, answer) {
   document.getElementById('forumAnswerForm').action   = `/admin/forum/${id}/answer`;
   openModal('modalForumJawab');
 }
+
+document.addEventListener('DOMContentLoaded', function() {
+  document.querySelectorAll('.btn-forum-modal').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      const d = this.dataset;
+      openForumModal(d.id, d.name, d.question, d.category, d.date, d.answer);
+    });
+  });
+});
 </script>
 @endpush

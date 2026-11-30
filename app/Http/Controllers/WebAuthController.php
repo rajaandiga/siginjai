@@ -54,7 +54,7 @@ class WebAuthController extends Controller
     {
         $request->validate([
             'name'     => 'required|string|min:2|max:100',
-            'email'    => 'required|email:rfc,dns|max:255|unique:users,email',
+            'email'    => 'required|email:rfc|max:255|unique:users,email',
             'password' => 'required|string|min:6|confirmed',
         ], [
             'email.required'     => 'Email harus diisi.',

@@ -92,7 +92,10 @@
       💬 Komentar ({{ $p->comments->count() }})
     </button>
     @if($p->user_id === session('user.id') && $p->status === 'pending')
-      <button class="btn btn-secondary btn-sm" onclick="openEditModal({{ $p->id }}, '{{ addslashes($p->category) }}', `{{ addslashes($p->question) }}`)">
+      <button class="btn btn-secondary btn-sm btn-edit-forum"
+        data-id="{{ $p->id }}"
+        data-category="{{ $p->category }}"
+        data-question="{{ $p->question }}">
         ✏️ Edit
       </button>
     @endif
@@ -189,5 +192,14 @@
   function closeEditModal() {
     document.getElementById('modalEditForum').style.display = 'none';
   }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.btn-edit-forum').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        const d = this.dataset;
+        openEditModal(d.id, d.category, d.question);
+      });
+    });
+  });
 </script>
 @endpush

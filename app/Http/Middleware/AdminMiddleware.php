@@ -9,7 +9,7 @@ class AdminMiddleware
 {
     public function handle(Request $request, Closure $next)
     {
-        $user = auth()->user();
+        $user = $request->user() ?: auth()->user();
 
         if (! $user || ! $user->isAdmin()) {
             return response()->json([

@@ -1,8 +1,14 @@
 *.log
 .DS_Store
 .env
+.env.*
 .env.backup
 .env.production
+*.sqlite
+*.sqlite-journal
+gladi.jmx
+hasil10.jtl
+/laporan10
 .phpactor.json
 .phpunit.result.cache
 /.fleet

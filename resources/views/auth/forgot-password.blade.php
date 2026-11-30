@@ -63,8 +63,17 @@
 
   @if(session('status'))
     <div class="alert-success">
-      <div class="title">Email Terkirim</div>
+      <div class="title">Tautan Reset Diproses</div>
       {{ session('status') }}
+      @if(session('dev_reset_url'))
+        <div style="margin-top:14px;padding:12px;background:rgba(26,58,92,0.06);border-radius:8px;font-size:12px;line-height:1.6;border:1px dashed var(--border);">
+          <strong style="color:var(--primary);">Mode Pengujian Lokal:</strong><br>
+          Karena server email di file <code>.env</code> masih menggunakan driver log lokal, Anda dapat langsung mengklik tautan di bawah ini untuk membuat password baru:<br>
+          <a href="{{ session('dev_reset_url') }}" style="display:inline-block;margin-top:6px;color:var(--primary);font-weight:700;text-decoration:underline;word-break:break-all;">
+            Buka Halaman Reset Password &rarr;
+          </a>
+        </div>
+      @endif
     </div>
   @else
     <form method="POST" action="{{ route('password.email') }}">

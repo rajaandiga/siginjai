@@ -107,9 +107,19 @@ class WebAuthController extends Controller
         $request->merge(['email' => $email]);
 
         // Cek apakah email terdaftar — tetapi JANGAN bocorkan info ini ke user
-        // Tetap jalankan sendResetLink meski email tidak ada, agar tidak bisa di-enumerate
+        // Tetap jalankan proses reset secara aman
+        $devResetUrl = null;
         try {
-            Password::sendResetLink($request->only('email'));
+            $user = User::where('email', $email)->first();
+            if ($user) {
+                $token = Password::broker()->createToken($user);
+                $user->sendPasswordResetNotification($token);
+
+                // Jika sedang di lokal / mail driver log, sediakan link langsung agar bisa langsung diuji
+                if (config('mail.default') === 'log' || app()->isLocal()) {
+                    $devResetUrl = route('password.reset', ['token' => $token, 'email' => $email]);
+                }
+            }
         } catch (\Exception $e) {
             \Log::error('[ResetPassword] Gagal kirim email reset: ' . $e->getMessage());
         }
@@ -118,7 +128,7 @@ class WebAuthController extends Controller
         return back()->with('status',
             'Jika email tersebut terdaftar, tautan reset password akan segera dikirimkan ke inbox Anda. ' .
             'Mohon periksa juga folder Spam atau Promosi.'
-        );
+        )->with('dev_reset_url', $devResetUrl);
     }
 
     public function showResetForm(Request $request, $token)

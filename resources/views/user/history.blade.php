@@ -27,7 +27,7 @@
   @if($c->file_url)
     <div style="margin-top:10px;">
       @php
-        $url = str_starts_with($c->file_url, 'http') ? $c->file_url : asset($c->file_url);
+        $url = $c->file_path ? asset('storage/' . $c->file_path) : ($c->file_url ? (str_starts_with($c->file_url, 'http') ? $c->file_url : asset($c->file_url)) : '');
         $ext = strtolower(pathinfo($c->file_name ?? '', PATHINFO_EXTENSION));
         $isImage = in_array($ext, ['jpg','jpeg','png','gif','webp']);
       @endphp

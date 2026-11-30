@@ -106,29 +106,41 @@ class WebAuthController extends Controller
         $email = strtolower(trim($request->email));
         $request->merge(['email' => $email]);
 
-        // Cek apakah email terdaftar — tetapi JANGAN bocorkan info ini ke user
-        // Tetap jalankan proses reset secara aman
-        $devResetUrl = null;
+        // Cek apakah email terdaftar dan siapkan token reset
+        $resetUrl = null;
         try {
             $user = User::where('email', $email)->first();
             if ($user) {
                 $token = Password::broker()->createToken($user);
-                $user->sendPasswordResetNotification($token);
+                $emailSent = false;
 
-                // Jika sedang di lokal / mail driver log, sediakan link langsung agar bisa langsung diuji
-                if (config('mail.default') === 'log' || app()->isLocal()) {
-                    $devResetUrl = route('password.reset', ['token' => $token, 'email' => $email]);
+                // Coba kirim email sungguhan jika mailer aktif
+                $isRealMailer = config('mail.default') !== 'log' && (env('MAIL_HOST') || env('RESEND_API_KEY'));
+                if ($isRealMailer) {
+                    try {
+                        $user->sendPasswordResetNotification($token);
+                        $emailSent = true;
+                    } catch (\Throwable $mailEx) {
+                        \Log::warning('[ResetPassword] Gagal kirim email: ' . $mailEx->getMessage());
+                        $emailSent = false;
+                    }
+                }
+
+                // Jika email tidak terkirim (driver log / server email belum disetel / gagal kirim),
+                // sediakan link reset langsung agar fitur reset password BISA DIGUNAKAN DI MANA SAJA!
+                if (! $emailSent) {
+                    $resetUrl = route('password.reset', ['token' => $token, 'email' => $email]);
                 }
             }
-        } catch (\Exception $e) {
-            \Log::error('[ResetPassword] Gagal kirim email reset: ' . $e->getMessage());
+        } catch (\Throwable $e) {
+            \Log::error('[ResetPassword] Gagal proses reset: ' . $e->getMessage());
         }
 
-        // Selalu tampilkan pesan yang sama — cegah user enumeration
         return back()->with('status',
-            'Jika email tersebut terdaftar, tautan reset password akan segera dikirimkan ke inbox Anda. ' .
-            'Mohon periksa juga folder Spam atau Promosi.'
-        )->with('dev_reset_url', $devResetUrl);
+            $resetUrl
+                ? 'Tautan reset password berhasil dibuat. Silakan klik tombol di bawah untuk langsung memperbarui kata sandi Anda:'
+                : 'Jika email tersebut terdaftar, tautan reset password akan segera dikirimkan ke inbox Anda. Mohon periksa juga folder Spam.'
+        )->with('reset_url', $resetUrl);
     }
 
     public function showResetForm(Request $request, $token)
